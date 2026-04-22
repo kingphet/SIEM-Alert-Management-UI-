@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerts Management - SIEM</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e4e6eb;
+            padding: 0;
+        }
+        
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        
+        .nav-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 18px 20px;
+            text-decoration: none;
+            color: #65676b;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-menu li a:hover {
+            color: #1877f2;
+            background: #f7f8fa;
+        }
+        
+        .nav-menu li a.active {
+            color: #1877f2;
+            border-bottom-color: #1877f2;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-name {
+            color: #1c1e21;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .btn-logout {
+            padding: 8px 16px;
+            background: #e4e6eb;
+            color: #1c1e21;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+        
+        .page-header {
+            margin-bottom: 25px;
+        }
+        
+        .page-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #1c1e21;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .page-header h2 i {
+            color: #1877f2;
+        }
+        
+        /* Filters */
+        .filters {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            margin-bottom: 20px;
+            display: flex;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        
+        .filter-group label {
+            font-size: 13px;
+            color: #65676b;
+            font-weight: 600;
+        }
+        
+        select, input[type="search"] {
+            padding: 10px 14px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #1c1e21;
+            background: white;
+        }
+        
+        select:focus, input[type="search"]:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+        
+        input[type="search"] {
+            width: 280px;
+        }
+        
+        /* Alert Card */
+        .alert-card {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            margin-bottom: 20px;
+            border-left: 4px solid #1877f2;
+        }
+        
+        .alert-card.critical {
+            border-left-color: #dc3545;
+        }
+        
+        .alert-card.high {
+            border-left-color: #fd7e14;
+        }
+        
+        .alert-card.medium {
+            border-left-color: #ffc107;
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .alert-id {
+            font-size: 18px;
+            font-weight: 600;
+            color: #1c1e21;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 14px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        
+        .badge i {
+            font-size: 12px;
+        }
+        
+        .badge-critical {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+        
+        .badge-high {
+            background: #fff3cd;
+            color: #fd7e14;
+        }
+        
+        .badge-medium {
+            background: #fff9e6;
+            color: #ffc107;
+        }
+        
+        .alert-meta {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 18px;
+            background: #f7f8fa;
+            border-radius: 6px;
+        }
+        
+        .meta-item {
+            font-size: 14px;
+        }
+        
+        .meta-label {
+            color: #65676b;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 5px;
+            font-size: 13px;
+        }
+        
+        .meta-label i {
+            font-size: 12px;
+        }
+        
+        .meta-value {
+            color: #1c1e21;
+            font-weight: 600;
+        }
+        
+        .threat-list {
+            margin-bottom: 20px;
+        }
+        
+        .threat-list h4 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #1c1e21;
+            margin-bottom: 12px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+        
+        .threat-list h4 i {
+            color: #dc3545;
+        }
+        
+        .threat-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px;
+            background: #f7f8fa;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #1c1e21;
+        }
+        
+        .threat-item i {
+            color: #dc3545;
+            font-size: 10px;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+        
+        .btn-primary {
+            background: #1877f2;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #166fe5;
+        }
+        
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background: #218838;
+        }
+        
+        .notes-section {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e4e6eb;
+        }
+        
+        .notes-section h5 {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #65676b;
+            font-size: 14px;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 80px;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+        
+        .acknowledged-info {
+            padding: 15px;
+            background: #d1f2eb;
+            border-radius: 6px;
+            border: 1px solid #28a745;
+            color: #1c1e21;
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+        
+        .acknowledged-info i {
+            color: #28a745;
+        }
+        
+        .acknowledged-info strong {
+            color: #28a745;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li><a href="dashboard.html"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="alerts.html" class="active"><i class="fas fa-bell"></i> Alerts</a></li>
+                <li><a href="recipients.html"><i class="fas fa-users"></i> Recipients</a></li>
+                <li><a href="users.html"><i class="fas fa-user-circle"></i> Users</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="user-info">
+                <span class="user-name"><i class="far fa-user"></i> <span id="userName">Admin User</span></span>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h2><i class="fas fa-bell"></i> Alert Management</h2>
+        </div>
+        
+        <!-- Filters -->
+        <div class="filters">
+            <div class="filter-group">
+                <label><i class="fas fa-filter"></i> Severity</label>
+                <select id="severityFilter">
+                    <option value="all">All</option>
+                    <option value="critical">Critical</option>
+                    <option value="high">High</option>
+                    <option value="medium">Medium</option>
+                    <option value="low">Low</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-tasks"></i> Status</label>
+                <select id="statusFilter">
+                    <option value="all">All</option>
+                    <option value="pending">Pending</option>
+                    <option value="acknowledged">Acknowledged</option>
+                </select>
+            </div>
+            <div class="filter-group">
+                <label><i class="fas fa-search"></i> Search</label>
+                <input type="search" placeholder="Search alerts...">
+            </div>
+        </div>
+        
+        <!-- Alert Cards -->
+        <div class="alert-card critical">
+            <div class="alert-header">
+                <span class="alert-id">Alert: ALT-20260210-143520</span>
+                <span class="badge badge-critical"><i class="fas fa-exclamation-circle"></i> CRITICAL</span>
+            </div>
+            
+            <div class="alert-meta">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-calendar"></i> Created</span>
+                    <span class="meta-value">2026-02-10 14:35:20</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-paper-plane"></i> Sent</span>
+                    <span class="meta-value">2026-02-10 14:35:22</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-info-circle"></i> Status</span>
+                    <span class="meta-value"><i class="fas fa-clock"></i> Pending</span>
+                </div>
+            </div>
+            
+            <div class="threat-list">
+                <h4><i class="fas fa-shield-virus"></i> Threats: 3</h4>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    SQL Injection from 192.168.1.100 (CN)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    XSS from 45.67.89.12 (RU)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Brute Force from 1.2.3.4 (US)
+                </div>
+            </div>
+            
+            <div class="alert-actions">
+                <button class="btn btn-primary" onclick="viewInKibana()">
+                    <i class="fas fa-external-link-alt"></i> View in Kibana
+                </button>
+                <button class="btn btn-success" onclick="acknowledgeAlert(this)">
+                    <i class="fas fa-check"></i> Mark as Acknowledged
+                </button>
+            </div>
+            
+            <div class="notes-section">
+                <h5><i class="fas fa-sticky-note"></i> Add Notes (optional)</h5>
+                <textarea placeholder="Enter your notes here..."></textarea>
+                <button class="btn btn-primary" style="margin-top: 10px;">
+                    <i class="fas fa-save"></i> Save Notes
+                </button>
+            </div>
+        </div>
+        
+        <div class="alert-card high">
+            <div class="alert-header">
+                <span class="alert-id">Alert: ALT-20260210-144015</span>
+                <span class="badge badge-high"><i class="fas fa-exclamation-triangle"></i> HIGH</span>
+            </div>
+            
+            <div class="acknowledged-info">
+                <i class="fas fa-check-circle"></i> <strong>Acknowledged</strong> by admin at 2026-02-10 14:45:00<br>
+                Notes: "Blocked IP in firewall. False positive from security scan."
+            </div>
+            
+            <div class="alert-meta">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-calendar"></i> Created</span>
+                    <span class="meta-value">2026-02-10 14:40:15</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-paper-plane"></i> Sent</span>
+                    <span class="meta-value">2026-02-10 14:40:17</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-info-circle"></i> Status</span>
+                    <span class="meta-value"><i class="fas fa-check-circle"></i> Acknowledged</span>
+                </div>
+            </div>
+            
+            <div class="threat-list">
+                <h4><i class="fas fa-shield-virus"></i> Threats: 5</h4>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    XSS Attack from 10.0.0.15 (Local Network)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Cross-Site Scripting from 203.45.67.89 (TH)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    DOM-based XSS from 192.168.2.50 (Internal)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Stored XSS from 88.99.100.101 (DE)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Reflected XSS from 150.160.170.180 (SG)
+                </div>
+            </div>
+            
+            <div class="alert-actions">
+                <button class="btn btn-primary" onclick="viewInKibana()">
+                    <i class="fas fa-external-link-alt"></i> View in Kibana
+                </button>
+            </div>
+        </div>
+        
+        <div class="alert-card critical">
+            <div class="alert-header">
+                <span class="alert-id">Alert: ALT-20260210-150000</span>
+                <span class="badge badge-critical"><i class="fas fa-exclamation-circle"></i> CRITICAL</span>
+            </div>
+            
+            <div class="alert-meta">
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-calendar"></i> Created</span>
+                    <span class="meta-value">2026-02-10 15:00:00</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="far fa-paper-plane"></i> Sent</span>
+                    <span class="meta-value">2026-02-10 15:00:02</span>
+                </div>
+                <div class="meta-item">
+                    <span class="meta-label"><i class="fas fa-info-circle"></i> Status</span>
+                    <span class="meta-value"><i class="fas fa-clock"></i> Pending</span>
+                </div>
+            </div>
+            
+            <div class="threat-list">
+                <h4><i class="fas fa-shield-virus"></i> Threats: 8</h4>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Brute Force Attack from 45.67.89.100 (RU)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Multiple Failed Logins from 203.45.67.12 (TH)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    SSH Brute Force from 100.200.50.75 (CN)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    RDP Attack from 88.99.77.66 (DE)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Dictionary Attack from 150.160.55.44 (SG)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Password Spray from 192.168.5.100 (Internal)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Credential Stuffing from 10.20.30.40 (Local)
+                </div>
+                <div class="threat-item">
+                    <i class="fas fa-circle"></i>
+                    Account Enumeration from 77.88.99.111 (NL)
+                </div>
+            </div>
+            
+            <div class="alert-actions">
+                <button class="btn btn-primary" onclick="viewInKibana()">
+                    <i class="fas fa-external-link-alt"></i> View in Kibana
+                </button>
+                <button class="btn btn-success" onclick="acknowledgeAlert(this)">
+                    <i class="fas fa-check"></i> Mark as Acknowledged
+                </button>
+            </div>
+            
+            <div class="notes-section">
+                <h5><i class="fas fa-sticky-note"></i> Add Notes (optional)</h5>
+                <textarea placeholder="Enter your notes here..."></textarea>
+                <button class="btn btn-primary" style="margin-top: 10px;">
+                    <i class="fas fa-save"></i> Save Notes
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const currentUser = localStorage.getItem('currentUser') || 'admin';
+        const fullName = currentUser === 'admin' ? 'Admin User' : 'Operator User';
+        document.getElementById('userName').textContent = fullName;
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        function viewInKibana() {
+            alert('Opening Kibana dashboard...');
+        }
+        
+        function acknowledgeAlert(button) {
+            const alertCard = button.closest('.alert-card');
+            const alertId = alertCard.querySelector('.alert-id').textContent;
+            
+            if (confirm(`Acknowledge ${alertId}?`)) {
+                const ackInfo = document.createElement('div');
+                ackInfo.className = 'acknowledged-info';
+                ackInfo.innerHTML = `<i class="fas fa-check-circle"></i> <strong>Acknowledged</strong> by ${currentUser} at ${new Date().toLocaleString('th-TH')}`;
+                
+                alertCard.querySelector('.alert-header').after(ackInfo);
+                
+                const statusValue = alertCard.querySelector('.meta-item:nth-child(3) .meta-value');
+                statusValue.innerHTML = '<i class="fas fa-check-circle"></i> Acknowledged';
+                
+                button.remove();
+                alert('Alert acknowledged successfully!');
+            }
+        }
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+    </script>
+</body>
+</html>

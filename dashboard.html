@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - SIEM Alert Management</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: #f0f2f5;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #e4e6eb;
+            padding: 0;
+        }
+        
+        .nav-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+        }
+        
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 5px;
+        }
+        
+        .nav-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 18px 20px;
+            text-decoration: none;
+            color: #65676b;
+            font-weight: 500;
+            font-size: 15px;
+            transition: all 0.2s;
+            border-bottom: 3px solid transparent;
+        }
+        
+        .nav-menu li a:hover {
+            color: #1877f2;
+            background: #f7f8fa;
+        }
+        
+        .nav-menu li a.active {
+            color: #1877f2;
+            border-bottom-color: #1877f2;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-name {
+            color: #1c1e21;
+            font-weight: 500;
+            font-size: 15px;
+        }
+        
+        .btn-logout {
+            padding: 8px 16px;
+            background: #e4e6eb;
+            color: #1c1e21;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        /* Main Content */
+        .container {
+            max-width: 1400px;
+            margin: 20px auto;
+            padding: 0 20px;
+        }
+        
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .page-header h2 {
+            color: #1c1e21;
+            font-size: 28px;
+            font-weight: 600;
+        }
+        
+        .time-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .time-selector select {
+            padding: 8px 12px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .btn-refresh {
+            padding: 8px 16px;
+            background: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        /* Statistics Cards */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .stat-icon.critical { background: #dc3545; }
+        .stat-icon.high { background: #fd7e14; }
+        .stat-icon.medium { background: #ffc107; }
+        .stat-icon.low { background: #1877f2; }
+        .stat-icon.total { background: #6c757d; }
+        .stat-icon.acknowledged { background: #28a745; }
+        
+        .stat-info h3 {
+            color: #65676b;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+        
+        .stat-info .stat-value {
+            color: #1c1e21;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        /* Advanced Filters */
+        .filters-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            margin-bottom: 20px;
+        }
+        
+        .filters-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #e4e6eb;
+        }
+        
+        .filters-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1c1e21;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .filter-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn-clear {
+            padding: 6px 14px;
+            background: #e4e6eb;
+            color: #1c1e21;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .btn-apply {
+            padding: 6px 14px;
+            background: #1877f2;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        
+        .filter-group label {
+            font-size: 13px;
+            color: #65676b;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 10px;
+            border: 1px solid #dddfe2;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+        
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: #1877f2;
+        }
+        
+        /* Active Filters Display */
+        .active-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid #e4e6eb;
+        }
+        
+        .filter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            background: #1877f2;
+            color: white;
+            border-radius: 20px;
+            font-size: 13px;
+        }
+        
+        .filter-tag i {
+            cursor: pointer;
+            font-size: 11px;
+        }
+        
+        /* Alerts Table */
+        .alerts-section {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e4e6eb;
+            overflow: hidden;
+        }
+        
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #e4e6eb;
+            background: #f7f8fa;
+        }
+        
+        .section-header h3 {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #1c1e21;
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        .results-info {
+            color: #65676b;
+            font-size: 14px;
+        }
+        
+        .table-container {
+            overflow-x: auto;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        th {
+            text-align: left;
+            padding: 12px 15px;
+            background: #f7f8fa;
+            color: #65676b;
+            font-weight: 600;
+            font-size: 13px;
+            border-bottom: 2px solid #e4e6eb;
+            white-space: nowrap;
+        }
+        
+        th i {
+            margin-right: 5px;
+        }
+        
+        td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e4e6eb;
+            font-size: 14px;
+            color: #1c1e21;
+        }
+        
+        tr:hover {
+            background: #f7f8fa;
+        }
+        
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        
+        .badge i {
+            font-size: 10px;
+        }
+        
+        .badge-critical {
+            background: #f8d7da;
+            color: #dc3545;
+        }
+        
+        .badge-high {
+            background: #fff3cd;
+            color: #fd7e14;
+        }
+        
+        .badge-medium {
+            background: #fff9e6;
+            color: #ffc107;
+        }
+        
+        .badge-low {
+            background: #cfe2ff;
+            color: #1877f2;
+        }
+        
+        .badge-pending {
+            background: #fff3cd;
+            color: #fd7e14;
+        }
+        
+        .badge-ack {
+            background: #d1f2eb;
+            color: #28a745;
+        }
+        
+        .ip-address {
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: #1877f2;
+        }
+        
+        .country-flag {
+            margin-right: 5px;
+        }
+        
+        .action-link {
+            color: #1877f2;
+            text-decoration: none;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .action-link:hover {
+            text-decoration: underline;
+        }
+        
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-top: 1px solid #e4e6eb;
+            background: #f7f8fa;
+        }
+        
+        .pagination-info {
+            color: #65676b;
+            font-size: 14px;
+        }
+        
+        .pagination-controls {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .page-btn {
+            padding: 6px 12px;
+            border: 1px solid #dddfe2;
+            background: white;
+            color: #1c1e21;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        
+        .page-btn:hover {
+            background: #f7f8fa;
+        }
+        
+        .page-btn.active {
+            background: #1877f2;
+            color: white;
+            border-color: #1877f2;
+        }
+        
+        .page-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <ul class="nav-menu">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="alerts.html"><i class="fas fa-bell"></i> Alerts</a></li>
+                <li><a href="recipients.html"><i class="fas fa-users"></i> Recipients</a></li>
+                <li><a href="users.html"><i class="fas fa-user-circle"></i> Users</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+            </ul>
+            <div class="user-info">
+                <span class="user-name"><i class="far fa-user"></i> <span id="userName">Admin User</span></span>
+                <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- Main Content -->
+    <div class="container">
+        <div class="page-header">
+            <h2>Security Dashboard</h2>
+            <div class="time-selector">
+                <select id="timeRange">
+                    <option value="15m">Last 15 minutes</option>
+                    <option value="1h">Last 1 hour</option>
+                    <option value="6h">Last 6 hours</option>
+                    <option value="24h" selected>Last 24 hours</option>
+                    <option value="7d">Last 7 days</option>
+                    <option value="30d">Last 30 days</option>
+                </select>
+                <button class="btn-refresh" onclick="refreshData()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+        
+        <!-- Statistics Cards -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon critical">
+                    <i class="fas fa-exclamation-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Critical</h3>
+                    <div class="stat-value" id="statCritical">15</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon high">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>High</h3>
+                    <div class="stat-value" id="statHigh">47</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon medium">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Medium</h3>
+                    <div class="stat-value" id="statMedium">103</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon low">
+                    <i class="fas fa-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Low</h3>
+                    <div class="stat-value" id="statLow">5</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon total">
+                    <i class="fas fa-list"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Total Alerts</h3>
+                    <div class="stat-value" id="statTotal">170</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon acknowledged">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-info">
+                    <h3>Acknowledged</h3>
+                    <div class="stat-value" id="statAck">45</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Advanced Filters -->
+        <div class="filters-container">
+            <div class="filters-header">
+                <h3><i class="fas fa-filter"></i> Advanced Filters</h3>
+                <div class="filter-actions">
+                    <button class="btn-clear" onclick="clearFilters()">
+                        <i class="fas fa-times"></i> Clear All
+                    </button>
+                    <button class="btn-apply" onclick="applyFilters()">
+                        <i class="fas fa-search"></i> Apply
+                    </button>
+                </div>
+            </div>
+            
+            <div class="filters-grid">
+                <div class="filter-group">
+                    <label><i class="fas fa-exclamation-triangle"></i> Severity</label>
+                    <select id="filterSeverity">
+                        <option value="">All Severities</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-shield-virus"></i> Attack Type</label>
+                    <select id="filterAttackType">
+                        <option value="">All Types</option>
+                        <option value="SQL Injection">SQL Injection</option>
+                        <option value="XSS Attack">XSS Attack</option>
+                        <option value="Brute Force">Brute Force</option>
+                        <option value="DDoS">DDoS</option>
+                        <option value="Malware">Malware</option>
+                        <option value="Port Scanning">Port Scanning</option>
+                        <option value="Phishing">Phishing</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-toggle-on"></i> Status</label>
+                    <select id="filterStatus">
+                        <option value="">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="acknowledged">Acknowledged</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-globe"></i> Source Country</label>
+                    <select id="filterCountry">
+                        <option value="">All Countries</option>
+                        <option value="CN">China (CN)</option>
+                        <option value="RU">Russia (RU)</option>
+                        <option value="US">United States (US)</option>
+                        <option value="TH">Thailand (TH)</option>
+                        <option value="DE">Germany (DE)</option>
+                        <option value="SG">Singapore (SG)</option>
+                        <option value="NL">Netherlands (NL)</option>
+                        <option value="LOCAL">Local Network</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-network-wired"></i> Source IP</label>
+                    <input type="text" id="filterSourceIP" placeholder="e.g., 192.168.1.100">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-bullseye"></i> Target IP</label>
+                    <input type="text" id="filterTargetIP" placeholder="e.g., 10.0.0.5">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-plug"></i> Source Port</label>
+                    <input type="text" id="filterSourcePort" placeholder="e.g., 443">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-door-open"></i> Dest Port</label>
+                    <input type="text" id="filterDestPort" placeholder="e.g., 80, 443">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-hashtag"></i> Alert ID</label>
+                    <input type="text" id="filterAlertID" placeholder="e.g., ALT-20260210">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-sort-numeric-down"></i> Min Threats</label>
+                    <input type="number" id="filterMinThreats" placeholder="e.g., 5" min="1">
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-user"></i> Acknowledged By</label>
+                    <select id="filterAcknowledgedBy">
+                        <option value="">Anyone</option>
+                        <option value="admin">Admin</option>
+                        <option value="operator">Operator</option>
+                        <option value="unacknowledged">Unacknowledged</option>
+                    </select>
+                </div>
+                
+                <div class="filter-group">
+                    <label><i class="fas fa-server"></i> Index Name</label>
+                    <select id="filterIndex">
+                        <option value="">All Indices</option>
+                        <option value="siem-alerts-2026.02">siem-alerts-2026.02</option>
+                        <option value="siem-alerts-2026.01">siem-alerts-2026.01</option>
+                        <option value="siem-alerts-2025.12">siem-alerts-2025.12</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="active-filters" id="activeFilters" style="display: none;">
+                <!-- Active filter tags will be added here -->
+            </div>
+        </div>
+        
+        <!-- Alerts Table -->
+        <div class="alerts-section">
+            <div class="section-header">
+                <h3><i class="fas fa-table"></i> Alert Events</h3>
+                <div class="results-info">
+                    Showing <strong id="showingCount">1-10</strong> of <strong id="totalCount">170</strong> results
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="alertsTable">
+                    <thead>
+                        <tr>
+                            <th><i class="far fa-clock"></i> Timestamp</th>
+                            <th><i class="fas fa-fingerprint"></i> Alert ID</th>
+                            <th><i class="fas fa-exclamation-triangle"></i> Severity</th>
+                            <th><i class="fas fa-shield-virus"></i> Attack Type</th>
+                            <th><i class="fas fa-network-wired"></i> Source IP</th>
+                            <th><i class="fas fa-globe"></i> Country</th>
+                            <th><i class="fas fa-bullseye"></i> Target</th>
+                            <th><i class="fas fa-bug"></i> Threats</th>
+                            <th><i class="fas fa-toggle-on"></i> Status</th>
+                            <th><i class="fas fa-cog"></i> Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="alertsTableBody">
+                        <!-- Table rows will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="pagination">
+                <div class="pagination-info">
+                    Page <strong>1</strong> of <strong id="totalPages">4</strong>
+                </div>
+                <div class="pagination-controls">
+                    <button class="page-btn" disabled><i class="fas fa-chevron-left"></i></button>
+                    <button class="page-btn active">1</button>
+                    <button class="page-btn">2</button>
+                    <button class="page-btn">3</button>
+                    <button class="page-btn">4</button>
+                    <button class="page-btn"><i class="fas fa-chevron-right"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Mock data for alerts
+        const mockAlerts = [
+            { id: 'ALT-20260210-143520', timestamp: '2026-02-10 14:35:20', severity: 'critical', type: 'SQL Injection', sourceIP: '192.168.1.100', country: 'CN', target: '10.0.0.5:3306', threats: 3, status: 'pending' },
+            { id: 'ALT-20260210-144015', timestamp: '2026-02-10 14:40:15', severity: 'high', type: 'XSS Attack', sourceIP: '45.67.89.12', country: 'RU', target: '10.0.0.8:80', threats: 5, status: 'acknowledged' },
+            { id: 'ALT-20260210-150000', timestamp: '2026-02-10 15:00:00', severity: 'critical', type: 'Brute Force', sourceIP: '1.2.3.4', country: 'US', target: '10.0.0.10:22', threats: 8, status: 'pending' },
+            { id: 'ALT-20260210-151530', timestamp: '2026-02-10 15:15:30', severity: 'high', type: 'Malware', sourceIP: '88.99.100.101', country: 'DE', target: '10.0.0.15:445', threats: 2, status: 'pending' },
+            { id: 'ALT-20260210-153045', timestamp: '2026-02-10 15:30:45', severity: 'medium', type: 'Port Scanning', sourceIP: '203.155.200.100', country: 'TH', target: '10.0.0.1-254', threats: 1, status: 'acknowledged' },
+            { id: 'ALT-20260210-160010', timestamp: '2026-02-10 16:00:10', severity: 'critical', type: 'DDoS', sourceIP: '150.160.170.180', country: 'SG', target: '10.0.0.1:80', threats: 12, status: 'pending' },
+            { id: 'ALT-20260210-162000', timestamp: '2026-02-10 16:20:00', severity: 'high', type: 'SQL Injection', sourceIP: '77.88.99.111', country: 'NL', target: '10.0.0.5:3306', threats: 4, status: 'acknowledged' },
+            { id: 'ALT-20260210-164522', timestamp: '2026-02-10 16:45:22', severity: 'medium', type: 'Brute Force', sourceIP: '100.200.50.75', country: 'CN', target: '10.0.0.10:22', threats: 6, status: 'pending' },
+            { id: 'ALT-20260210-170015', timestamp: '2026-02-10 17:00:15', severity: 'low', type: 'Port Scanning', sourceIP: '192.168.5.100', country: 'LOCAL', target: '10.0.0.20:443', threats: 1, status: 'pending' },
+            { id: 'ALT-20260210-172030', timestamp: '2026-02-10 17:20:30', severity: 'high', type: 'XSS Attack', sourceIP: '45.67.89.200', country: 'RU', target: '10.0.0.8:443', threats: 7, status: 'pending' },
+        ];
+        
+        let currentData = [...mockAlerts];
+        
+        // Initialize
+        const currentUser = localStorage.getItem('currentUser') || 'admin';
+        const fullName = currentUser === 'admin' ? 'Admin User' : 'Operator User';
+        document.getElementById('userName').textContent = fullName;
+        
+        // Populate table
+        function populateTable(alerts = currentData) {
+            const tbody = document.getElementById('alertsTableBody');
+            tbody.innerHTML = '';
+            
+            alerts.forEach(alert => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${alert.timestamp}</td>
+                    <td><span style="font-family: monospace; font-size: 12px;">${alert.id}</span></td>
+                    <td><span class="badge badge-${alert.severity}"><i class="fas fa-${alert.severity === 'critical' ? 'exclamation-circle' : alert.severity === 'high' ? 'exclamation-triangle' : alert.severity === 'medium' ? 'info-circle' : 'circle'}"></i> ${alert.severity.toUpperCase()}</span></td>
+                    <td>${alert.type}</td>
+                    <td><span class="ip-address">${alert.sourceIP}</span></td>
+                    <td><span class="country-flag">${getCountryFlag(alert.country)}</span>${alert.country}</td>
+                    <td><span class="ip-address">${alert.target}</span></td>
+                    <td><strong>${alert.threats}</strong></td>
+                    <td><span class="badge badge-${alert.status === 'pending' ? 'pending' : 'ack'}"><i class="fas fa-${alert.status === 'pending' ? 'clock' : 'check-circle'}"></i> ${alert.status === 'pending' ? 'Pending' : 'Acknowledged'}</span></td>
+                    <td><a href="alerts.html" class="action-link"><i class="fas fa-eye"></i> View</a></td>
+                `;
+                tbody.appendChild(row);
+            });
+            
+            // Update counts
+            document.getElementById('totalCount').textContent = alerts.length;
+            document.getElementById('showingCount').textContent = `1-${Math.min(10, alerts.length)}`;
+        }
+        
+        function getCountryFlag(country) {
+            const flags = {
+                'CN': '🇨🇳',
+                'RU': '🇷🇺',
+                'US': '🇺🇸',
+                'TH': '🇹🇭',
+                'DE': '🇩🇪',
+                'SG': '🇸🇬',
+                'NL': '🇳🇱',
+                'LOCAL': '🏠'
+            };
+            return flags[country] || '🌐';
+        }
+        
+        function applyFilters() {
+            const severity = document.getElementById('filterSeverity').value;
+            const attackType = document.getElementById('filterAttackType').value;
+            const status = document.getElementById('filterStatus').value;
+            const country = document.getElementById('filterCountry').value;
+            const sourceIP = document.getElementById('filterSourceIP').value;
+            const alertID = document.getElementById('filterAlertID').value;
+            const minThreats = document.getElementById('filterMinThreats').value;
+            
+            let filtered = [...mockAlerts];
+            
+            if (severity) filtered = filtered.filter(a => a.severity === severity);
+            if (attackType) filtered = filtered.filter(a => a.type === attackType);
+            if (status) filtered = filtered.filter(a => a.status === status);
+            if (country) filtered = filtered.filter(a => a.country === country);
+            if (sourceIP) filtered = filtered.filter(a => a.sourceIP.includes(sourceIP));
+            if (alertID) filtered = filtered.filter(a => a.id.includes(alertID));
+            if (minThreats) filtered = filtered.filter(a => a.threats >= parseInt(minThreats));
+            
+            currentData = filtered;
+            populateTable(filtered);
+            updateActiveFilters();
+            updateStats(filtered);
+        }
+        
+        function updateStats(alerts) {
+            const critical = alerts.filter(a => a.severity === 'critical').length;
+            const high = alerts.filter(a => a.severity === 'high').length;
+            const medium = alerts.filter(a => a.severity === 'medium').length;
+            const low = alerts.filter(a => a.severity === 'low').length;
+            const ack = alerts.filter(a => a.status === 'acknowledged').length;
+            
+            document.getElementById('statCritical').textContent = critical;
+            document.getElementById('statHigh').textContent = high;
+            document.getElementById('statMedium').textContent = medium;
+            document.getElementById('statLow').textContent = low;
+            document.getElementById('statTotal').textContent = alerts.length;
+            document.getElementById('statAck').textContent = ack;
+        }
+        
+        function updateActiveFilters() {
+            const container = document.getElementById('activeFilters');
+            const filters = [];
+            
+            const severity = document.getElementById('filterSeverity').value;
+            const attackType = document.getElementById('filterAttackType').value;
+            const status = document.getElementById('filterStatus').value;
+            const country = document.getElementById('filterCountry').value;
+            const sourceIP = document.getElementById('filterSourceIP').value;
+            const minThreats = document.getElementById('filterMinThreats').value;
+            
+            if (severity) filters.push({ label: `Severity: ${severity}`, field: 'filterSeverity' });
+            if (attackType) filters.push({ label: `Type: ${attackType}`, field: 'filterAttackType' });
+            if (status) filters.push({ label: `Status: ${status}`, field: 'filterStatus' });
+            if (country) filters.push({ label: `Country: ${country}`, field: 'filterCountry' });
+            if (sourceIP) filters.push({ label: `Source IP: ${sourceIP}`, field: 'filterSourceIP' });
+            if (minThreats) filters.push({ label: `Min Threats: ${minThreats}`, field: 'filterMinThreats' });
+            
+            if (filters.length > 0) {
+                container.style.display = 'flex';
+                container.innerHTML = filters.map(f => 
+                    `<span class="filter-tag">${f.label} <i class="fas fa-times" onclick="removeFilter('${f.field}')"></i></span>`
+                ).join('');
+            } else {
+                container.style.display = 'none';
+            }
+        }
+        
+        function removeFilter(field) {
+            document.getElementById(field).value = '';
+            applyFilters();
+        }
+        
+        function clearFilters() {
+            document.getElementById('filterSeverity').value = '';
+            document.getElementById('filterAttackType').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterCountry').value = '';
+            document.getElementById('filterSourceIP').value = '';
+            document.getElementById('filterTargetIP').value = '';
+            document.getElementById('filterSourcePort').value = '';
+            document.getElementById('filterDestPort').value = '';
+            document.getElementById('filterAlertID').value = '';
+            document.getElementById('filterMinThreats').value = '';
+            document.getElementById('filterAcknowledgedBy').value = '';
+            document.getElementById('filterIndex').value = '';
+            
+            currentData = [...mockAlerts];
+            populateTable(mockAlerts);
+            updateStats(mockAlerts);
+            document.getElementById('activeFilters').style.display = 'none';
+        }
+        
+        function refreshData() {
+            const btn = event.target.closest('button');
+            const icon = btn.querySelector('i');
+            icon.classList.add('fa-spin');
+            
+            setTimeout(() => {
+                icon.classList.remove('fa-spin');
+                alert('Data refreshed from Elasticsearch!');
+            }, 1000);
+        }
+        
+        function logout() {
+            localStorage.clear();
+            window.location.href = 'login.html';
+        }
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+        
+        // Initial table population
+        populateTable();
+    </script>
+</body>
+</html>
